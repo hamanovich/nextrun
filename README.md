@@ -53,7 +53,7 @@ Before publishing a derived product, update the logo, favicon, phone icons, mani
 
 ### Prerequisites
 
-- Bun (recommended) or npm/yarn/pnpm — Node.js 20+ if not using Bun
+- Node.js 24+ and Bun 1.4.5 (the Bun version used by CI and Docker)
 - PostgreSQL database (e.g., Neon, Supabase)
 - Stripe account (for payments)
 - Google OAuth credentials (for authentication)
@@ -141,6 +141,7 @@ Before publishing a derived product, update the logo, favicon, phone icons, mani
 - `bun run dev` - Start the development server (Turbopack)
 - `bun run build` - Build for production (Turbopack)
 - `bun run start` - Start the production server
+- `bun run icons:check` - Check the manifest and its icons on a running local production server
 - `bun run lint` - Run ESLint
 - `bun run ts:check` - Type-check with `tsc`
 - `bun run format` - Format with Prettier
@@ -150,6 +151,8 @@ Before publishing a derived product, update the logo, favicon, phone icons, mani
 - `bun run db:push` - Push the Drizzle schema to the database
 - `bun run stripe:listen` - Forward Stripe webhooks to localhost
 - `bun run bot:dev` - Start the Telegram bot in watch mode
+
+The icon check defaults to `http://127.0.0.1:3000`. Pass the local server URL to `bun run icons:check` if it uses a different port.
 
 ## 🏗️ Tech Stack
 

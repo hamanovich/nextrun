@@ -79,7 +79,7 @@ Verify each subagent finding against the code before reporting it.
 bun run check
 ```
 
-`check` = `ts:check && lint && format:check && test`. **Any failure ⇒ automatic CRITICAL #1 finding.** Record the failing tail in Section 2 and stop until it exits 0. `format:check` is read-only; if it reports unformatted files, flag each (committed code should already be formatted — run `bun run format` to confirm what it would rewrite). If the user explicitly asks to proceed anyway, see Exit Criteria #2 — the verdict is forcibly pinned to 🔴 BLOCKED.
+`check` = `ts:check && lint && format:check && knip && test`. **Any failure ⇒ automatic CRITICAL #1 finding.** Record the failing tail in Section 2 and stop until it exits 0. `format:check` is read-only; if it reports unformatted files, flag each (committed code should already be formatted — run `bun run format` to confirm what it would rewrite). If the user explicitly asks to proceed anyway, see Exit Criteria #2 — the verdict is forcibly pinned to 🔴 BLOCKED.
 
 ```bash
 bun run build
@@ -90,10 +90,10 @@ A failing `next build` is also CRITICAL — record the failing tail. Common caus
 ### Step 2b — Dead-code / dependency scan
 
 ```bash
-bunx --bun knip   # no knip config is committed; absence of a knip gate is itself a MEDIUM tooling gap — note it
+bun run knip
 ```
 
-If run, treat it as the authoritative source for dead files and unused exports/deps. Severity mapping is **deterministic**:
+Knip is part of `bun run check` and CI. Run it separately for diagnostic detail when needed. Check findings against their callers and the project's `knip.ts` entry points before assigning severity:
 
 | knip output                                              | Severity |
 | -------------------------------------------------------- | -------- |
@@ -344,7 +344,7 @@ Ticket-shaped IDs and plan refs dangle when plans get deleted. Forbidden in `src
 
 | #   | Check                                                                                                                                                               | Severity if violated |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
-| M1  | CI (`.github/workflows/ci.yml`) mirrors `bun run check` (ts:check + lint + Prettier `format:check` + test) on push to `main`/`develop` and on every PR — flag drift | MEDIUM               |
+| M1  | CI (`.github/workflows/ci.yml`) mirrors `bun run check` (ts:check + lint + Prettier `format:check` + knip + test) on push to `main`/`develop` and on every PR — flag drift | MEDIUM               |
 | M2  | Action/API/bot error handling uses `logger`/`taggerLogger` (`@/lib/logger`) consistently, with sanitized inputs and graceful user-facing results                    | HIGH                 |
 | M3  | DB / Stripe / bot calls have error handling and graceful degradation; no swallowed errors or unexplained fire-and-forget promises                                   | HIGH                 |
 | M4  | The Telegram bot (`src/bot/*`) is a separate process — its failure can't take down the web app                                                                      | HIGH                 |
@@ -363,7 +363,7 @@ When recording a finding, copy the severity from the corresponding focus-area ta
 | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **CRITICAL** | Build/process crash, data loss, security hole, missing/incorrect auth gate, unverified webhook, credit consumed without refund-on-failure, layer violation exposing one user's data, raw user input in a DB query, hardcoded secret, server secret exposed via `NEXT_PUBLIC_`, `bun run check` / `bun run build` failure.                                                                                              |
 | **HIGH**     | Data-flow boundary violation (DB client in a component, mutation via API route, raw fetch mutation), N+1 in hot path, unclamped negative credit balance, circular import, `as` at a trust boundary, unhandled optional Drizzle field, missing logger on an error path, unvalidated bot input → DB, schema/docs SSoT drift on a behavioural change, forbidden `F-NNN`/`plan_*.md` ref, knip unused-file or phantom-dep. |
-| **MEDIUM**   | God file, `"use client"` parked too high, `any` type, `@ts-ignore` without justification, duplicated constant, DB over-fetch, missing/unmet coverage threshold, `.skip` in committed code, deep relative import, CI/check drift, missing knip gate.                                                                                                                                                                    |
+| **MEDIUM**   | God file, `"use client"` parked too high, `any` type, `@ts-ignore` without justification, duplicated constant, DB over-fetch, missing/unmet coverage threshold, `.skip` in committed code, deep relative import, CI/check drift.                                                                                                                                                                    |
 | **LOW**      | Dead import, naming inconsistency, orphan constant, `TODO`/`FIXME` without issue link, inline production comment (L2 — see Step 2d for exceptions), missing `next/image`, design-language drift (monochrome / `h-screen`), raw `console` log.                                                                                                                                                                          |
 
 **knip findings:** severity is authoritative in the Step 2b table — do NOT re-derive from this Rubric.
@@ -401,7 +401,7 @@ The audit is DONE when ALL hold:
 1. Every focus area A–M has been walked top-to-bottom (go by the table of contents, not a count — sub-rows grow).
 2. `bun run check` exits 0. If the user asks to proceed with a failing check, the audit MAY continue but the verdict is pinned to 🔴 BLOCKED, and Section 1 must include: _"Audit ran with failing `bun run check` at user request — verdict pinned to BLOCKED until check passes."_
 3. `bun run build` result recorded.
-4. `bunx --bun knip` output recorded with deterministic severity from Step 2b (or its absence noted as a MEDIUM tooling gap).
+4. The Knip result from `bun run check` or `bun run knip` is recorded with the severity mapping from Step 2b.
 5. Every Step 2c grep executed — either zero hits or findings with evidence.
 6. Step 2d hand-review record written (proof-of-execution — see Output §3).
 7. Every recorded finding has all five required fields.
@@ -431,9 +431,9 @@ Defect-tracker voice (no praise lines). Write only:
 
 **Forbidden here:** "architecture is solid", "tests comprehensive", "well-organized", numerical health scores, or any sentence softening the verdict by noting what is NOT broken.
 
-### 2. `bun run check` + `bun run build` + `bunx knip` Result
+### 2. `bun run check` + `bun run build` + `bun run knip` Result
 
-`check`: PASS/FAIL (+ failing tail if FAIL — the CRITICAL #1 finding). `build`: PASS/FAIL (+ tail). `knip`: unused files / unused exports / phantom deps / unused deps counts + lists (or "not configured — MEDIUM tooling gap").
+`check`: PASS/FAIL (+ failing tail if FAIL — the CRITICAL #1 finding). `build`: PASS/FAIL (+ tail). `knip`: unused files / unused exports / phantom deps / unused deps counts + lists.
 
 ### 3. Step 2c Static-Signal Grep Summary
 
@@ -472,7 +472,7 @@ First two items binary (pass/fail). Every other item checked iff **zero HIGH/CRI
 
 - [ ] `bun run check` exits 0
 - [ ] `bun run build` succeeds
-- [ ] `bunx knip` clean (or gate added)
+- [ ] Knip results recorded from the project check
 - [ ] All CRITICAL and HIGH items resolved (global rollup)
 - [ ] No data-flow boundary violation (greps #2/#3 clean)
 - [ ] Every user-scoped action gated by `getSessionUser()` (B1/B2)

@@ -9,7 +9,7 @@
 # Coolify — env.ts validates the FULL schema at import, so give this container the same
 # runtime env set as the web app.
 
-FROM oven/bun:1-slim AS bot
+FROM oven/bun:1.4.5-slim AS bot
 WORKDIR /app
 
 COPY package.json bun.lock ./

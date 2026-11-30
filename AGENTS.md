@@ -54,6 +54,8 @@ Full rules: `.agents/rules/code-style.md`. Highlights:
 - Validate all user input with Zod in Server Actions. No comments unless documenting non-obvious logic.
 - **Design:** Hamanovich Brand v1, Mono palette, Spacious public pages and Compact account screens. IBM Plex Sans handles interface/body/metadata; Literata handles expressive public H1 at 36/44 px on mobile and 48/56 px from 768 px, weight 600, normal tracking. Geist Mono is code-only. Header controls remain Compact independently of page density. Preserve the existing NextRun mark. Use shared brand compositions outside generated `src/components/ui/`. Buttons do not scale or lift; the header remains visible; content has no entrance motion. See README’s Design and customization section for implementation entry points. Use `min-h-[100dvh]`/`min-h-[60vh]`, never `h-screen`.
 
+For initial loading without usable data, use the existing `Skeleton` with the final layout geometry, including route placeholders. Keep current content visible during background refetch, indicate pending work locally and distinguish loading, empty and error states.
+
 ## Testing
 
 - Vitest + Testing Library (`jsdom`); setup in `src/test`. `src/components/ui/**` is excluded from coverage.
