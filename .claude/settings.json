@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/.agents/hooks/format.sh"
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.agents/hooks/run.sh\" format"
           }
         ]
       }
@@ -16,15 +16,10 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/.agents/hooks/typecheck.sh"
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.agents/hooks/run.sh\" typecheck"
           }
         ]
       }
     ]
-  },
-  "enabledPlugins": {
-    "superpowers@claude-plugins-official": true,
-    "claude-md-management@claude-plugins-official": true,
-    "claude-code-setup@claude-plugins-official": true
   }
 }

@@ -313,7 +313,22 @@ COOLIFY_WEBHOOK_URL  COOLIFY_API_TOKEN                                      (dep
 > **No server secrets here.** They are NOT build-args and do not belong in GitHub — they live only in
 > Coolify's runtime env (Part 4). GHCR push uses the built-in `GITHUB_TOKEN` (`packages: write`), no PAT.
 
-The `deploy` job also prunes GHCR to the 5 most recent versions (`actions/delete-package-versions`).
+The deploy workflow leaves published GHCR versions in place for rollback.
+
+Run the read-only GHCR report from the project directory.
+
+```sh
+bun run ghcr:plan --image your-user/nextrun
+```
+
+The report lists tagged images and the manifests they reference. To review untagged candidates, supply
+`GHCR_READ_TOKEN` with `read:packages` in the environment and pass the verified production and rollback
+references as `--active REF` and `--rollback REF`. Use full commit tags or `sha256:` digests. Report
+blockers leave the candidate list empty. A tag is usable for rollback only if its platform manifest is
+available and the image works with the current data schema.
+
+For private packages, use a classic GitHub PAT with `read:packages`. Set `GHCR_READ_USER` if the token
+belongs to a different account than the package owner.
 
 ---
 

@@ -164,8 +164,8 @@ Cross-reference each hit to a checklist item. **Hits #8, #9, #10 are locators, n
 # Circular import — run if diff touches >10 files OR adds a new directory under src/
 bunx --bun madge --circular --extensions ts,tsx src/ 2>/dev/null
 
-# Knip — run if diff adds >5 new exports OR a new .ts(x) file OR a new package.json dep (no knip config is committed)
-bunx --bun knip
+# Run the project Knip check when exports, files or dependencies change.
+bun run knip
 ```
 
 Don't run these on every review — slow and noisy on small diffs.
@@ -258,11 +258,11 @@ One data path, **no service layer**.
 - **`@/` alias for all imports within `src/`.** Relative `../../..` chain → ISSUE.
 - **No circular imports introduced.** Run madge only when triggered (Optional commands). Hit → BLOCKER, but apply the type-only escape valve in the Rubric.
 - **No unused imports** (ESLint catches; if it missed one, ESLint is misconfigured → ISSUE).
-- **Unused exports / dead files / phantom deps** — caught by `bunx knip` (conditional). Phantom dep → ISSUE; unused export of a newly-added symbol → ISSUE.
+- **Unused exports / dead files / phantom deps** — checked with `bun run knip` when relevant. Phantom dep → ISSUE; unused export of a newly-added symbol → ISSUE.
 
 ### §11. Test Discipline
 
-`src/test/` holds setup + mocks; tests are co-located (`*.test.tsx` / `__tests__/`). The project gates on `bun run check` (ts:check + lint + format:check + test) and has coverage thresholds (50%) in `vitest.config.mts`.
+`src/test/` holds setup + mocks; tests are co-located (`*.test.tsx` / `__tests__/`). The project gates on `bun run check` (ts:check + lint + format:check + knip + test) and has coverage thresholds (50%) in `vitest.config.mts`.
 
 - **Tests ship with the change.** New action / branching logic without a colocated test → ISSUE. New action in the credit/checkout/webhook path with zero tests → BLOCKER.
 - **Bugfix ⇒ regression test** that fails on old code, passes on new. Bugfix with no test → ISSUE unless pure typo/formatting with explicit justification.
