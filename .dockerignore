@@ -13,3 +13,4 @@ docs
 AGENTS.md
 CLAUDE.md
 .husky
+lint-staged.config.mjs
